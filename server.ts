@@ -24,7 +24,7 @@ import {
   buildWelcomeRegistrationEmail,
   DEFAULT_BOOK_COVER_PATH,
   dispatchEmail,
-  isSmtpConfigured,
+  isResendConfigured,
   resolveBookCoverEmailUrl,
   toEmailDeliveryResult,
 } from './server/mailer.js';
@@ -315,7 +315,7 @@ async function startServer(): Promise<void> {
       storageMode: mongo.storageMode,
       storageNotice: mongo.storageNotice,
       mongo,
-      smtpConfigured: isSmtpConfigured(),
+      emailConfigured: isResendConfigured(),
       adminEmailConfigured: Boolean(getConfiguredAdminEmail()),
     });
   });
@@ -847,7 +847,7 @@ async function startServer(): Promise<void> {
       req.authUser!.id,
       'borrow_confirmation',
       'Book Borrowed & Issued',
-      confirmLog.deliveryMode === 'smtp' && confirmLog.status === 'sent'
+      confirmLog.deliveryMode === 'resend' && confirmLog.status === 'sent'
         ? `You borrowed "${book.title}". Due on ${dueDate.toLocaleDateString('en-US', { dateStyle: 'medium' })}. Confirmation email sent.`
         : `You borrowed "${book.title}". Due on ${dueDate.toLocaleDateString('en-US', { dateStyle: 'medium' })}.`,
       book.id
@@ -1175,7 +1175,7 @@ async function startServer(): Promise<void> {
       storageMode: mongo.storageMode,
       storageNotice: mongo.storageNotice,
       mongo,
-      smtpConfigured: isSmtpConfigured(),
+      emailConfigured: isResendConfigured(),
       adminEmailConfigured: Boolean(getConfiguredAdminEmail()),
     });
   });

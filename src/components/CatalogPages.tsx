@@ -745,7 +745,7 @@ export function MyBorrowingsView({
       const res = await api.checkDueReminders();
       if (res.failedCount > 0) {
         await onReturned(
-          `Reminder email sending failed (${res.failedCount} failed): ${res.lastError || 'Check SMTP configuration.'}`,
+          `Reminder email sending failed (${res.failedCount} failed): ${res.lastError || 'Check Resend API configuration.'}`,
           'error'
         );
       } else if (res.sentCount > 0) {
@@ -755,7 +755,7 @@ export function MyBorrowingsView({
         );
       } else if (res.loggedCount > 0) {
         await onReturned(
-          `Logged ${res.loggedCount} due-date / overdue reminder(s) in Server Outbox (SMTP not configured).`,
+          `Logged ${res.loggedCount} due-date / overdue reminder(s) in Server Outbox (RESEND_API_KEY not configured).`,
           'info'
         );
       } else {

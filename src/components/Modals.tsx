@@ -438,7 +438,7 @@ export function BorrowModal({ book, onClose, onConfirm }: BorrowModalProps) {
           <p className="text-xs text-[#5B6B63] dark:text-[#9BB5A8] flex items-start gap-2">
             <Mail className="h-4 w-4 shrink-0 text-[#28765B] mt-0.5" />
             <span>
-              A confirmation email with issue date, due date, and return instructions will be sent to your registered email address via the configured SMTP provider.
+              A confirmation email with issue date, due date, and return instructions will be sent to your registered email address via Resend.
             </span>
           </p>
 

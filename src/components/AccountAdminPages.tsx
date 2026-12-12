@@ -294,7 +294,7 @@ export function NotificationsView({ user, onRequireAuth, onUpdated }: Notificati
           {/* Email Outbox Viewer */}
           <section className="rounded-2xl bg-white dark:bg-[#13221C] border border-[#E5E3D8] dark:border-[#243B32] p-6">
             <h2 className="font-serif text-xl font-bold text-[#145442] dark:text-[#EDF4F0] mb-1">
-              Nodemailer Email Dispatches
+              Resend Email Dispatches
             </h2>
             <p className="text-xs text-[#5B6B63] dark:text-[#A9BEB4] mb-4">
               Every borrowing confirmation, book issue, due reminder, overdue alert, return, and approval email sent to you.
@@ -306,7 +306,11 @@ export function NotificationsView({ user, onRequireAuth, onUpdated }: Notificati
               </p>
             ) : (
               <ul className="space-y-3">
-                {emailLogs.map((log) => (
+                {emailLogs.map((log) => {
+                  const wasSentLive =
+                    log.status === 'sent' &&
+                    (log.deliveryMode === 'resend' || (log.deliveryMode as string) === 'smtp');
+                  return (
                   <li
                     key={log.id}
                     className="rounded-xl border border-[#ECEAE0] dark:border-[#243B32] bg-[#F8F7F2] dark:bg-[#0D1814] p-4"
@@ -323,15 +327,15 @@ export function NotificationsView({ user, onRequireAuth, onUpdated }: Notificati
                             className={
                               log.status === 'failed'
                                 ? 'text-red-600 dark:text-red-400 font-semibold'
-                                : log.deliveryMode === 'smtp' && log.status === 'sent'
+                                : wasSentLive
                                 ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
                                 : 'text-amber-700 dark:text-amber-300'
                             }
                           >
                             {log.status === 'failed'
-                              ? 'SMTP Failed'
-                              : log.deliveryMode === 'smtp' && log.status === 'sent'
-                              ? 'SMTP Sent'
+                              ? 'Delivery Failed'
+                              : wasSentLive
+                              ? 'Resend Sent'
                               : 'Server Outbox'}
                           </span>
                         </div>
@@ -364,7 +368,8 @@ export function NotificationsView({ user, onRequireAuth, onUpdated }: Notificati
                       </pre>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -582,7 +587,7 @@ export function AdminConsoleView({
     storageMode: 'mongodb' | 'local';
     storageNotice: string;
     mongo: MongoDiagnosticReport;
-    smtpConfigured: boolean;
+    emailConfigured: boolean;
     adminEmailConfigured: boolean;
   } | null>(null);
   const [passcode, setPasscode] = useState('');
@@ -761,7 +766,7 @@ export function AdminConsoleView({
             </span>
             <span>·</span>
             <span>
-              Email: <strong>{statusInfo.smtpConfigured ? 'Nodemailer SMTP' : 'Server Outbox'}</strong>
+              Email: <strong>{statusInfo.emailConfigured ? 'Resend API' : 'Server Outbox'}</strong>
             </span>
             <span>·</span>
             <span>

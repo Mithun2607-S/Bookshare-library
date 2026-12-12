@@ -1,6 +1,6 @@
 # BookShare – Community Book Sharing Platform
 
-BookShare is a full-stack community library management platform built with React, TypeScript, Tailwind CSS, Express.js, MongoDB (with automatic local persistent JSON fallback), and Nodemailer.
+BookShare is a full-stack community library management platform built with React, TypeScript, Tailwind CSS, Express.js, MongoDB (with automatic local persistent JSON fallback), and the Resend email API.
 
 ## Folder Structure
 
@@ -9,7 +9,7 @@ BookShare is a full-stack community library management platform built with React
 ├── server/
 │   ├── auth.ts                 # scrypt password hashing & HMAC Bearer session tokens
 │   ├── db.ts                   # MongoDB + local persistent JSON datastore & seed data
-│   └── mailer.ts               # Nodemailer SMTP service & HTML email templates
+│   └── mailer.ts               # Resend email service & HTML email templates
 ├── src/
 │   ├── api/client.ts           # Typed frontend API client
 │   ├── assets/images/          # Generated library & book cover artwork
@@ -41,8 +41,8 @@ BookShare is a full-stack community library management platform built with React
    cp .env.example .env
    ```
    - Set `MONGODB_URI` to connect to MongoDB.
-   - Set `ADMIN_EMAIL` to your administrator Gmail address (avoid `.local` domains).
-   - Set `SMTP_HOST` (`smtp.gmail.com`), `SMTP_PORT` (`465`), `SMTP_USER` (your Gmail address), `SMTP_PASS` (your Gmail App Password), and optionally `SMTP_FROM` to dispatch live emails via Nodemailer.
+   - Set `ADMIN_EMAIL` to your administrator email address (avoid `.local` domains).
+   - Set `RESEND_API_KEY` (and optionally `RESEND_FROM` for a verified domain sender) to dispatch live emails via the Resend email API.
    - Set `ADMIN_PASSCODE` or claim your Admin passcode on first visit to the **Admin Console** page.
 
 3. Run in development mode (port 3000):

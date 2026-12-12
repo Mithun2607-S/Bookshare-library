@@ -25,20 +25,20 @@ export function formatEmailFeedback(
   }
   if (emailDelivery.status === 'failed') {
     const reason =
-      emailDelivery.errorMessage || 'Email provider rejected the message or SMTP failed.';
+      emailDelivery.errorMessage || 'Email provider rejected the message or delivery failed.';
     return {
       message: `${baseMessage} Email delivery failed: ${reason}`,
       type: 'error',
     };
   }
-  if (emailDelivery.deliveryMode === 'smtp' && emailDelivery.status === 'sent') {
+  if (emailDelivery.deliveryMode === 'resend' && emailDelivery.status === 'sent') {
     return {
       message: `${baseMessage} Confirmation email sent to ${emailDelivery.to}.`,
       type: 'success',
     };
   }
   return {
-    message: `${baseMessage} Email saved to Server Outbox (SMTP not configured).`,
+    message: `${baseMessage} Email saved to Server Outbox (RESEND_API_KEY not configured).`,
     type: 'info',
   };
 }
@@ -227,7 +227,7 @@ export const api = {
       storageMode: 'mongodb' | 'local';
       storageNotice: string;
       mongo: MongoDiagnosticReport;
-      smtpConfigured: boolean;
+      emailConfigured: boolean;
       adminEmailConfigured: boolean;
     }>('/api/admin/status'),
 

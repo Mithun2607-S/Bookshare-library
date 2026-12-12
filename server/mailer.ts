@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import type { EmailDeliveryResult, EmailLog } from '../src/types.js';
 
 export const DEFAULT_BOOK_COVER_PATH =
@@ -37,24 +37,16 @@ export interface EmailDispatchPayload {
   htmlBody: string;
 }
 
-export function isSmtpConfigured(): boolean {
-  return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+export function isResendConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim());
 }
 
-function getSmtpConfig() {
-  const user = process.env.SMTP_USER?.trim() || '';
-  const pass = process.env.SMTP_PASS?.trim() || '';
-  const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-  const port = Number(process.env.SMTP_PORT?.trim() || (host === 'smtp.gmail.com' ? '465' : '587'));
-  const configuredFrom = process.env.SMTP_FROM?.trim() || '';
-  const from =
-    configuredFrom && !configuredFrom.toLowerCase().includes('.local')
-      ? configuredFrom
-      : user
-      ? `BookShare Community Library <${user}>`
-      : '';
-
-  return { host, port, secure: port === 465, user, pass, from };
+function getResendFrom(): string {
+  const configuredFrom = process.env.RESEND_FROM?.trim() || '';
+  if (configuredFrom && !configuredFrom.toLowerCase().includes('.local')) {
+    return configuredFrom;
+  }
+  return 'BookShare Community Library <onboarding@resend.dev>';
 }
 
 function isDeliverableEmail(email: string): boolean {
@@ -64,10 +56,16 @@ function isDeliverableEmail(email: string): boolean {
   return true;
 }
 
-function sanitizeSmtpError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : 'SMTP delivery failed';
+function sanitizeEmailError(err: unknown): string {
+  const msg =
+    typeof err === 'string'
+      ? err
+      : err instanceof Error
+      ? err.message
+      : 'Resend email delivery failed';
   return msg
-    .replace(/(pass|password|auth|token)=[^\s&]+/gi, '$1=***')
+    .replace(/re_[A-Za-z0-9_]+/g, 're_***')
+    .replace(/(bearer\s+|key=|token=|api_key=)[^\s&]+/gi, '$1***')
     .slice(0, 220);
 }
 
@@ -112,49 +110,40 @@ export async function dispatchEmail(
   saveLog: (log: EmailLog) => Promise<void>
 ): Promise<EmailLog> {
   const recipient = payload.to.trim();
-  const smtpReady = isSmtpConfigured();
-  let deliveryMode: EmailLog['deliveryMode'] = smtpReady ? 'smtp' : 'preview_outbox';
-  let status: EmailLog['status'] = smtpReady ? 'failed' : 'logged';
+  const resendReady = isResendConfigured();
+  let deliveryMode: EmailLog['deliveryMode'] = resendReady ? 'resend' : 'preview_outbox';
+  let status: EmailLog['status'] = resendReady ? 'failed' : 'logged';
   let errorMessage: string | undefined;
 
   if (!isDeliverableEmail(recipient)) {
     status = 'failed';
     errorMessage =
       'No valid recipient email address is available. Configure ADMIN_EMAIL or use a valid member email address.';
-  } else if (smtpReady) {
+  } else if (resendReady) {
     try {
-      const cfg = getSmtpConfig();
-      const transporter = nodemailer.createTransport({
-        host: cfg.host,
-        port: cfg.port,
-        secure: cfg.secure,
-        auth: {
-          user: cfg.user,
-          pass: cfg.pass,
-        },
-      });
-
-      const info = await transporter.sendMail({
-        from: cfg.from,
-        to: recipient,
+      const apiKey = process.env.RESEND_API_KEY!.trim();
+      const resend = new Resend(apiKey);
+      const { data, error } = await resend.emails.send({
+        from: getResendFrom(),
+        to: [recipient],
         subject: payload.subject,
-        text: payload.textBody,
         html: payload.htmlBody,
+        text: payload.textBody,
       });
 
-      const rejected = Array.isArray(info.rejected) ? info.rejected : [];
-      const accepted = Array.isArray(info.accepted) ? info.accepted : null;
-      if (rejected.length > 0 || (accepted !== null && accepted.length === 0)) {
+      if (error || !data?.id) {
         status = 'failed';
-        errorMessage = 'Email provider rejected or did not accept the recipient address.';
+        errorMessage = sanitizeEmailError(
+          error?.message || 'Resend API did not confirm email acceptance.'
+        );
       } else {
-        deliveryMode = 'smtp';
+        deliveryMode = 'resend';
         status = 'sent';
       }
     } catch (err) {
-      const cleaned = sanitizeSmtpError(err);
-      console.error('Nodemailer SMTP delivery error:', cleaned);
-      deliveryMode = 'smtp';
+      const cleaned = sanitizeEmailError(err);
+      console.error('Resend email delivery error:', cleaned);
+      deliveryMode = 'resend';
       status = 'failed';
       errorMessage = cleaned;
     }

@@ -144,7 +144,7 @@ export interface EmailLog {
     | 'REQUEST_APPROVED';
   textBody: string;
   htmlBody: string;
-  deliveryMode: 'smtp' | 'preview_outbox';
+  deliveryMode: 'resend' | 'preview_outbox';
   status: 'sent' | 'logged' | 'failed';
   errorMessage?: string;
   sentAt: string;
@@ -152,7 +152,7 @@ export interface EmailLog {
 
 export interface EmailDeliveryResult {
   status: 'sent' | 'logged' | 'failed';
-  deliveryMode: 'smtp' | 'preview_outbox';
+  deliveryMode: 'resend' | 'preview_outbox';
   to: string;
   errorMessage?: string;
 }
