@@ -1,0 +1,6 @@
+{
+  "name": "BookShare – Community Book Sharing Platform",
+  "description": "A community-based book sharing platform for students, schools, libraries, and readers to donate, borrow, return, exchange, and discover books.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
